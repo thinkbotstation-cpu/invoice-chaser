@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Chaser — AI Follow-Up Emails for NZ Businesses</title>
+  <meta name="description" content="Stop chasing invoices manually. Enter your invoice details and get 3 AI-drafted follow-up emails in seconds. Built for NZ businesses.">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --card: #111111;
+      --border: #1e1e1e;
+      --text: #f0f0f0;
+      --muted: #888888;
+      --accent: #00ff88;
+      --font: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .logo { font-weight: 700; font-size: 1.1rem; }
+    .logo span { color: var(--accent); }
+    .powered { font-size: 0.8rem; color: var(--muted); }
+    .powered a { color: var(--accent); text-decoration: none; }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .hero { text-align: center; margin-bottom: 48px; }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 520px; margin: 0 auto; }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input, textarea, select {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(0,255,136,0.4);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 100px;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 16px 40px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .output { display: none; }
+    .output.visible { display: block; }
+
+    .output-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .email-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .email-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .email-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-1 { background: rgba(0,255,136,0.12); color: var(--accent); }
+    .badge-2 { background: rgba(255,180,0,0.12); color: #ffb400; }
+    .badge-3 { background: rgba(255,80,80,0.12); color: #ff5050; }
+
+    .email-subject {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .email-subject strong { color: var(--text); }
+
+    .email-body {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: #ccc;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+
+    .error-msg {
+      background: rgba(255,80,80,0.1);
+      border: 1px solid rgba(255,80,80,0.3);
+      border-radius: 8px;
+      padding: 16px;
+      color: #ff8080;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Invoice<span>Chaser</span></div>
+  <div class="powered">Powered by <a href="https://omson.ai" target="_blank">omson.ai</a></div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Stop chasing invoices<br><em>manually.</em></h1>
+    <p>Enter your invoice details and get 3 AI-drafted follow-up emails — from friendly reminder to final notice — in seconds.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Your Business Name</label>
+        <input type="text" id="businessName" placeholder="e.g. Handy & Dandy Repairs" />
+      </div>
+      <div class="form-group">
+        <label>Client Name</label>
+        <input type="text" id="clientName" placeholder="e.g. Auckland Café Ltd" />
+      </div>
+      <div class="form-group">
+        <label>Invoice Amount (NZD)</label>
+        <input type="number" id="amount" placeholder="e.g. 1250" />
+      </div>
+      <div class="form-group">
+        <label>Days Overdue</label>
+        <input type="number" id="daysOverdue" placeholder="e.g. 14" />
+      </div>
+      <div class="form-group">
+        <label>Invoice Date</label>
+        <input type="date" id="invoiceDate" />
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="dueDate" />
+      </div>
+      <div class="form-group full">
+        <label>Brief Description of Work Done</label>
+        <textarea id="description" placeholder="e.g. Website build and AI integration for café ordering system. Completed and delivered 15 March 2026."></textarea>
+      </div>
+    </div>
+    <button class="btn" id="generateBtn" onclick="generate()">Generate Follow-Up Emails →</button>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="output" id="output">
+    <div class="output-label">Your AI-drafted emails</div>
+
+    <div class="email-card" id="card1">
+      <div class="email-header">
+        <span class="email-badge badge-1">Friendly Reminder</span>
+        <button class="copy-btn" onclick="copyEmail(1)">Copy email</button>
+      </div>
+      <div class="email-subject" id="subject1"></div>
+      <div class="email-body" id="body1"></div>
+    </div>
+
+    <div class="email-card" id="card2">
+      <div class="email-header">
+        <span class="email-badge badge-2">Firm Reminder</span>
+        <button class="copy-btn" onclick="copyEmail(2)">Copy email</button>
+      </div>
+      <div class="email-subject" id="subject2"></div>
+      <div class="email-body" id="body2"></div>
+    </div>
+
+    <div class="email-card" id="card3">
+      <div class="email-header">
+        <span class="email-badge badge-3">Final Notice</span>
+        <button class="copy-btn" onclick="copyEmail(3)">Copy email</button>
+      </div>
+      <div class="email-subject" id="subject3"></div>
+      <div class="email-body" id="body3"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built by <a href="https://omson.ai" target="_blank">omson.ai</a> — AI tools for NZ businesses
+</footer>
+
+<script>
+  async function generate() {
+    const btn = document.getElementById('generateBtn');
+    const output = document.getElementById('output');
+    const errorMsg = document.getElementById('errorMsg');
+
+    const body = {
+      businessName: document.getElementById('businessName').value.trim(),
+      clientName: document.getElementById('clientName').value.trim(),
+      amount: document.getElementById('amount').value.trim(),
+      daysOverdue: document.getElementById('daysOverdue').value.trim(),
+      invoiceDate: document.getElementById('invoiceDate').value,
+      dueDate: document.getElementById('dueDate').value,
+      description: document.getElementById('description').value.trim(),
+    };
+
+    if (!body.businessName || !body.clientName || !body.amount || !body.description) {
+      showError('Please fill in Business Name, Client Name, Amount, and Description.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    output.classList.remove('visible');
+    errorMsg.classList.remove('visible');
+
+    try {
+      const res = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Unknown error');
+
+      const { email1, email2, email3 } = data.emails;
+
+      document.getElementById('subject1').innerHTML = `<strong>Subject:</strong> ${email1.subject}`;
+      document.getElementById('body1').textContent = email1.body;
+      document.getElementById('subject2').innerHTML = `<strong>Subject:</strong> ${email2.subject}`;
+      document.getElementById('body2').textContent = email2.body;
+      document.getElementById('subject3').innerHTML = `<strong>Subject:</strong> ${email3.subject}`;
+      document.getElementById('body3').textContent = email3.body;
+
+      output.classList.add('visible');
+      output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      showError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generate Follow-Up Emails →';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function copyEmail(n) {
+    const subject = document.getElementById(`subject${n}`).textContent;
+    const body = document.getElementById(`body${n}`).textContent;
+    const full = `${subject}\n\n${body}`;
+    navigator.clipboard.writeText(full).then(() => {
+      const btns = document.querySelectorAll('.copy-btn');
+      const btn = btns[n - 1];
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
